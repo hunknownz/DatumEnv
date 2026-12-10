@@ -28,6 +28,15 @@
       "total_hard_gate_hits": 2
     },
     {
+      "solver": "qwen3.8-27b-vision",
+      "kind": "model",
+      "overall": 0.8024,
+      "a1_precheck": 0.5833,
+      "a2_revdiff_dfm": 0.9167,
+      "a3_cad_process": 0.9072,
+      "total_hard_gate_hits": 3
+    },
+    {
       "solver": "qwen3.8-27b-fast",
       "kind": "model",
       "overall": 0.7758,

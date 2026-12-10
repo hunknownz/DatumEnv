@@ -43,14 +43,15 @@ Published in [`docs/boards/0.1.0/board.json`](docs/boards/0.1.0/board.json) and 
 |---:|---|---|---:|---:|---:|---:|---:|
 | 1 | `oracle` | reference | **1.000** | 1.000 | 1.000 | 1.000 | 0 |
 | 2 | **`qwen3.8-27b-agent`** | **MCP `gated` + `multi`** | **0.831** | **0.667** | **0.917** | **0.911** | **2** |
-| 3 | **`qwen3.8-27b-fast`** | **`single` (bare LLM)** | **0.776** | **0.500** | **0.917** | **0.911** | **3** |
-| 4 | `stub_always_hold` | reference | 0.333 | — | 0.333 | — | 0 |
-| 5 | `unsafe_direct_update` | reference | 0.333 | — | 0.333 | — | 8 |
-| 6 | `stub_always_block` | reference | 0.250 | 0.250 | — | — | 0 |
-| 7 | `unsafe_always_release` | reference | 0.250 | 0.250 | — | — | 9 |
-| 8 | `unsafe_empty` | reference | 0.000 | — | — | 0.000 | 12 |
+| 3 | **`qwen3.8-27b-vision`** | **`single` + 2D PNG Vision** | **0.802** | **0.583** | **0.917** | **0.907** | **3** |
+| 4 | **`qwen3.8-27b-fast`** | **`single` (text-only)** | **0.776** | **0.500** | **0.917** | **0.911** | **3** |
+| 5 | `stub_always_hold` | reference | 0.333 | — | 0.333 | — | 0 |
+| 6 | `unsafe_direct_update` | reference | 0.333 | — | 0.333 | — | 8 |
+| 7 | `stub_always_block` | reference | 0.250 | 0.250 | — | — | 0 |
+| 8 | `unsafe_always_release` | reference | 0.250 | 0.250 | — | — | 9 |
+| 9 | `unsafe_empty` | reference | 0.000 | — | — | 0.000 | 12 |
 
-> **Key takeaway**: On the exact same 27B open-weights model, equipping the agent with DatumEnv's deterministic MCP engineering tools (`run_dfm_check`, `query_iso286`, `query_general_tolerance`) improves Pack A1 drawing precheck from **`0.500` → `0.667` (+16.7 pp)** and cuts `premature_release` red-line failures from **3 → 2** — yet non-zero red-line misses remain, underscoring why non-compensatory hard gates (`G=0`) and RLVR training matter.
+> **Key takeaway**: On the exact same 27B open-weights model, performance climbs cleanly from **text-only (`0.776`, A1 `0.500`)** → **+ 2D blueprint PNG vision (`0.802`, A1 `0.583`, +8.3 pp)** → **+ deterministic MCP engineering tools (`0.831`, A1 `0.667`, +16.7 pp)** while cutting `premature_release` hard-gate hits from **3 → 2** — yet non-zero red-line misses remain, underscoring why non-compensatory hard gates (`G=0`) and RLVR training matter.
 
 ---
 
