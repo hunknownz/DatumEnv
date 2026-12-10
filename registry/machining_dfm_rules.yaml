@@ -1,0 +1,61 @@
+# Deterministic CNC machining DFM rule table evaluated by AST-safe `dfm_engine.py`.
+# Severity: NONCONFORMANCE (blocks release) | RISK (engineering review required)
+
+rules:
+  - id: DFM-HOLE-LD-HARD
+    applies_to: hole
+    expr: "depth / diameter <= 10.0"
+    severity: NONCONFORMANCE
+    message_en: "Drilled hole depth-to-diameter ratio exceeds 10:1 (severe drill breakage/runout risk without gun-drilling)."
+    message_zh: "钻孔深径比超过 10:1（无深孔枪钻工艺下存在严重断刀与偏斜风险）。"
+
+  - id: DFM-HOLE-LD-RISK
+    applies_to: hole
+    expr: "depth / diameter <= 6.0"
+    when: "depth / diameter <= 10.0"
+    severity: RISK
+    message_en: "Drilled hole depth-to-diameter ratio exceeds 6:1; verify peck-drilling tooling and chip evacuation."
+    message_zh: "钻孔深径比超过 6:1，需核查啄钻刀具与排屑条件。"
+
+  - id: DFM-HOLE-EDGE
+    applies_to: hole
+    expr: "edge_distance >= max(2.5, 1.5 * diameter)"
+    severity: NONCONFORMANCE
+    message_en: "Hole wall-to-edge distance violates minimum 1.5xD / 2.5mm margin (breakout/distortion risk)."
+    message_zh: "孔心到边缘壁厚小于 1.5D 或 2.5mm 安全底线（存在破边与加工变形风险）。"
+
+  - id: DFM-CBORE-FLOOR
+    applies_to: counterbore
+    expr: "plate_thickness - cbore_depth >= 2.0"
+    severity: NONCONFORMANCE
+    message_en: "Counterbore remaining floor thickness is below 2.0mm (punch-through or clamp crushing risk)."
+    message_zh: "沉头孔剩余底厚不足 2.0mm（存在钻穿或螺栓压溃风险）。"
+
+  - id: DFM-BOSS-WALL
+    applies_to: boss_bore
+    expr: "(boss_d - bore_d) / 2.0 >= 3.0"
+    severity: NONCONFORMANCE
+    message_en: "Flange boss radial wall thickness below 3.0mm (chatter and ovality distortion risk during boring)."
+    message_zh: "法兰凸台单边壁厚不足 3.0mm（精镗时存在振刀与圆度超差风险）。"
+
+  - id: DFM-POCKET-FILLET
+    applies_to: internal_corner
+    expr: "fillet_r >= max(min_tool_r, 0.15 * depth)"
+    severity: NONCONFORMANCE
+    message_en: "Internal corner radius is smaller than minimum end-mill radius or 0.15x depth (unmachinable without EDM)."
+    message_zh: "内腔/筋根圆角半径小于最小立铣刀半径或 0.15 倍槽深（常规铣削无法清根）。"
+
+  - id: DFM-RIB-THICK
+    applies_to: rib
+    expr: "rib_thickness >= 2.0 and (rib_height / rib_thickness) <= 8.0"
+    severity: NONCONFORMANCE
+    message_en: "Gusset rib is too thin (<2.0mm) or exceeds 8:1 height-to-thickness aspect ratio (chatter/warping)."
+    message_zh: "加强筋厚度小于 2.0mm 或高厚比超过 8:1（薄壁振刀变形风险）。"
+
+  - id: DFM-DRILL-ENTRY
+    applies_to: hole
+    expr: "entry_angle_deg <= 1.0"
+    when: "has_entry_angle == True"
+    severity: NONCONFORMANCE
+    message_en: "Drill enters a non-perpendicular surface (>1 deg); requires spot-facing or flat boss before drilling."
+    message_zh: "钻头切入斜面（偏离垂直面 >1°），未设锪平凸台会导致钻偏断刀。"

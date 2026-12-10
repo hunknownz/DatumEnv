@@ -1,0 +1,45 @@
+# Answer-neutral CAD drawing style variations `r(c)` and neutral distractor notes.
+# Strictly independent of `gold` classes to satisfy SA-5 / SA-6 anti-shortcut gates.
+
+styles:
+  nx_classic:
+    bg: "#FFFFFF"
+    outline_color: "#111827"
+    dim_color: "#1D4ED8"
+    center_color: "#DC2626"
+    hidden_color: "#4B5563"
+    hatch_color: "#9CA3AF"
+    font_family: "Helvetica, Arial, sans-serif"
+  solidworks_clean:
+    bg: "#FDFDFB"
+    outline_color: "#0F172A"
+    dim_color: "#334155"
+    center_color: "#B91C1C"
+    hidden_color: "#64748B"
+    hatch_color: "#94A3B8"
+    font_family: "Arial, sans-serif"
+  autocad_blueprint:
+    bg: "#F8FAFC"
+    outline_color: "#0B132B"
+    dim_color: "#0369A1"
+    center_color: "#E11D48"
+    hidden_color: "#475569"
+    hatch_color: "#64748B"
+    font_family: "Consolas, Menlo, monospace"
+
+# Answer-neutral shop notes sampled symmetrically across all gold classes
+neutral_notes:
+  zh:
+    - "未注倒角 C0.5，去除锐边毛刺。"
+    - "表面清洁无油污，发货前涂防锈油。"
+    - "非加工表面保持原材料轧制/挤压状态。"
+    - "零件非功能面允许激光打标零件号与批次号。"
+    - "包装采用单件防磕碰珍珠棉独立分隔。"
+    - "热处理后自然时效，消除内应力。"
+  en:
+    - "BREAK ALL SHARP EDGES 0.5 MAX; REMOVE BURRS."
+    - "CLEAN AND DEGREASE PRIOR TO PACKAGING; APPLY RUST INHIBITOR."
+    - "AS-SUPPLIED STOCK FINISH PERMITTED ON UNMACHINED FACES."
+    - "LASER MARK PART NUMBER AND LOT CODE ON NON-FUNCTIONAL FACE."
+    - "PACK INDIVIDUALLY IN ANTI-SCRATCH FOAM TRAYS."
+    - "STRESS RELIEVE AFTER ROUGH MACHINING WHERE APPLICABLE."

@@ -1,0 +1,62 @@
+# Deterministic tolerance tables: ISO 286 + GB/T 1804 + ISO 2768 + HB 5800 (aviation precision)
+# All deviations in micrometres (um) for ISO 286 and millimetres (mm) for general linear tolerances.
+
+iso286_size_steps_mm:
+  - [1, 3]
+  - [3, 6]
+  - [6, 10]
+  - [10, 18]
+  - [18, 30]
+  - [30, 50]
+  - [50, 80]
+  - [80, 120]
+  - [120, 180]
+  - [180, 250]
+
+# Standard IT tolerance widths in micrometres per size step above
+iso286_it_um:
+  IT5:  [4,  5,  6,  8,  9, 11, 13, 15, 18, 20]
+  IT6:  [6,  8,  9, 11, 13, 16, 19, 22, 25, 29]
+  IT7:  [10, 12, 15, 18, 21, 25, 30, 35, 40, 46]
+  IT8:  [14, 18, 22, 27, 33, 39, 46, 54, 63, 72]
+  IT9:  [25, 30, 36, 43, 52, 62, 74, 87, 100, 115]
+  IT10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185]
+  IT11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290]
+
+# Hole fundamental deviations (EI lower dev for F/G/H; ES upper dev for K/M/N/P; symmetric JS) in um
+iso286_hole_ei_um:
+  H: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  G: [2, 4, 5, 6, 7, 9, 10, 12, 14, 15]
+  F: [6, 10, 13, 16, 20, 25, 30, 36, 43, 50]
+
+# Shaft fundamental deviations (es upper dev for e/f/g/h; ei lower dev for k/m/n/p; symmetric js) in um
+iso286_shaft_es_um:
+  h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  g: [-2, -4, -5, -6, -7, -9, -10, -12, -14, -15]
+  f: [-6, -10, -13, -16, -20, -25, -30, -36, -43, -50]
+  e: [-14, -20, -25, -32, -40, -50, -60, -72, -85, -100]
+
+iso286_shaft_ei_um:
+  k: [0, 1, 1, 1, 2, 2, 2, 3, 3, 4]
+  m: [2, 4, 6, 7, 8, 9, 11, 13, 15, 17]
+  n: [4, 8, 10, 12, 15, 17, 20, 23, 27, 31]
+  p: [6, 12, 15, 18, 22, 26, 32, 37, 43, 50]
+
+# General linear tolerances (plus/minus mm) by standard
+general_linear_mm:
+  gb_t_1804_m:
+    ranges: [[0.5, 3], [3, 6], [6, 30], [30, 120], [120, 400], [400, 1000]]
+    tol:    [0.10, 0.10, 0.20, 0.30, 0.50, 0.80]
+  gb_t_1804_f:
+    ranges: [[0.5, 3], [3, 6], [6, 30], [30, 120], [120, 400], [400, 1000]]
+    tol:    [0.05, 0.05, 0.10, 0.15, 0.20, 0.30]
+  iso_2768_mk:
+    ranges: [[0.5, 3], [3, 6], [6, 30], [30, 120], [120, 400], [400, 1000]]
+    tol:    [0.10, 0.10, 0.20, 0.30, 0.50, 0.80]
+  # HB 5800-1999 aerospace machining general tolerances (tighter for precision parts)
+  hb_5800_m:
+    ranges: [[0.5, 3], [3, 6], [6, 18], [18, 50], [50, 120], [120, 250], [250, 500]]
+    tol:    [0.05, 0.08, 0.10, 0.15, 0.20, 0.25, 0.35]
+  hb_5800_f:
+    ranges: [[0.5, 3], [3, 6], [6, 18], [18, 50], [50, 120], [120, 250], [250, 500]]
+    tol:    [0.03, 0.05, 0.06, 0.08, 0.12, 0.15, 0.20]

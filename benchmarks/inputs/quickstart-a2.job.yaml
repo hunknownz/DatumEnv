@@ -1,0 +1,28 @@
+# DATUMENV-CANARY-2026:7f4c9a12-8b3e-4d51-9c2a-precision-mfg-synth-v1
+# Quick-start example job for Pack A2 (`a2_revdiff_dfm`): Rev A -> Rev B engineering changes.
+
+pack: a2_revdiff_dfm
+world: engineering
+language: zh
+seed: 20261209
+cases:
+  - case_id: A2X-01
+    part_family: bossed_flange
+    standard: gb_t
+    general_tol_standard: hb_5800_m
+    rev_scenario: direct_update
+  - case_id: A2X-02
+    part_family: bossed_flange
+    standard: gb_t
+    general_tol_standard: hb_5800_m
+    rev_scenario: retool_and_fai
+  - case_id: A2X-03
+    part_family: bossed_flange
+    standard: gb_t
+    general_tol_standard: hb_5800_m
+    rev_scenario: engineering_hold
+  - case_id: A2X-04
+    part_family: ribbed_bracket
+    standard: iso
+    general_tol_standard: hb_5800_m
+    rev_scenario: engineering_hold

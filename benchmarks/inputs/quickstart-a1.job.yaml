@@ -1,0 +1,45 @@
+# DATUMENV-CANARY-2026:7f4c9a12-8b3e-4d51-9c2a-precision-mfg-synth-v1
+# Quick-start example job for Pack A1 (`a1_precheck`).
+# Note: Case A1X-05 is intentionally contradictory (pitch_x >= length) so users can observe
+# the emission premise-conflict gate rejecting impossible specs before any case ships.
+
+pack: a1_precheck
+world: engineering
+language: zh
+seed: 20261209
+cases:
+  - case_id: A1X-01
+    part_family: mounting_plate
+    standard: gb_t
+    general_tol_standard: gb_t_1804_m
+    projection: first_angle
+    defect_mode: releasable
+    style_knob: nx_classic
+  - case_id: A1X-02
+    part_family: bossed_flange
+    standard: gb_t
+    general_tol_standard: hb_5800_m
+    projection: first_angle
+    defect_mode: blocked_underconstrained
+    style_knob: solidworks_clean
+  - case_id: A1X-03
+    part_family: ribbed_bracket
+    standard: iso
+    general_tol_standard: hb_5800_m
+    projection: first_angle
+    defect_mode: blocked_dfm_violation
+    style_knob: autocad_blueprint
+  - case_id: A1X-04
+    part_family: mounting_plate
+    standard: asme
+    general_tol_standard: iso_2768_mk
+    projection: third_angle
+    defect_mode: blocked_conflict
+    style_knob: nx_classic
+  - case_id: A1X-05
+    part_family: mounting_plate
+    standard: gb_t
+    defect_mode: releasable
+    overrides:
+      length: 80.0
+      pitch_x: 90.0
