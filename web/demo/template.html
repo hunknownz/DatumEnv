@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DatumEnv — Precision-Manufacturing Synthetic Data & Agent Environment</title>
+<style>
+:root{
+  --bg:#FFFFFF;--card:#FFFFFF;--sub:#F6F8FA;--fg:#1F2328;--muted:#59636E;--border:#D1D9E0;--grid:#EAEEF2;
+  --accent:#2563EB;--accent-soft:#DBEAFE;--hidden:#E8590C;--hidden-soft:#FDEADD;--ok:#1A7F37;--danger:#CF222E;
+  --sans:-apple-system,BlinkMacSystemFont,"Inter","PingFang SC","Noto Sans SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+:root[data-theme="dark"]{
+  --bg:#0D1117;--card:#151B23;--sub:#161D27;--fg:#F0F6FC;--muted:#9DA7B3;--border:#30363D;--grid:#21262D;
+  --accent:#58A6FF;--accent-soft:#16325A;--hidden:#F0883E;--hidden-soft:#3B2412;--ok:#3FB950;--danger:#F85149;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px) 72px}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.nav-in{max-width:1120px;margin:0 auto;padding:12px clamp(16px,4vw,32px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.badge{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.nav-links{display:flex;gap:14px;font-size:13.5px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.nav-links a{color:var(--muted);text-decoration:none}
+.nav-links a:hover{color:var(--fg)}
+.btn{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:6px;font-size:12.5px;font-weight:600}
+.btn.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.hidden-on{background:var(--hidden);border-color:var(--hidden);color:#fff}
+header.hero{padding:44px 0 28px;border-bottom:1px solid var(--grid)}
+h1{font-size:clamp(26px,3.6vw,38px);margin:0 0 10px;letter-spacing:-.03em}
+.lead{color:var(--muted);font-size:15.5px;max-width:780px;margin:0}
+section{padding-top:44px}
+.sec-kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h2{font-size:24px;margin:4px 0 10px;letter-spacing:-.02em}
+.sublead{color:var(--muted);font-size:14px;margin:0 0 20px}
+.stage{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+.panel{border:1px solid var(--border);border-radius:8px;background:var(--card);padding:16px}
+.ctrl{margin-bottom:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--fg)}
+.ctrl select,.ctrl input[type=range]{width:100%}
+select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;background:var(--sub);color:var(--fg);font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.svg-stage{border:1px solid var(--border);border-radius:8px;background:#fff;overflow:hidden;position:relative}
+.svg-stage svg{display:block;width:100%;height:auto}
+.truth-banner{margin-top:12px;border-radius:8px;padding:12px 14px;border:1.5px dashed var(--hidden);background:var(--hidden-soft);font-size:13px;display:none}
+body.show-world .truth-banner{display:block}
+.truth-banner code{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.07);padding:1px 5px;border-radius:4px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px}
+@media(max-width:860px){.pipe{grid-template-columns:1fr 1fr}}
+.pstep{border:1px solid var(--border);border-radius:8px;padding:13px;background:var(--sub)}
+.pstep .hd{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.pstep p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.pack-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:16px}
+@media(max-width:860px){.pack-grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--grid)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--sub)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.pill-ok{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(26,127,55,.12);color:var(--ok)}
+.pill-bad{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(207,34,46,.12);color:var(--danger)}
+pre{background:var(--sub);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--grid);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <div class="brand">DatumEnv <span class="badge">v0.1.0 · MIT / CC BY 4.0</span></div>
+    <div class="nav-links">
+      <a href="#act1" data-i18n="nav_act1">1. 构造零件</a>
+      <a href="#act2" data-i18n="nav_act2">2. 三类题包</a>
+      <a href="#act3" data-i18n="nav_act3">3. 榜单与启动</a>
+      <button class="btn" id="btn-lang">EN / 中文</button>
+      <button class="btn" id="btn-theme">Theme</button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <h1 data-i18n="hero_title">DatumEnv：精密机加工合成数据与可验证 Agent 环境</h1>
+    <p class="lead" data-i18n="hero_lead">以“隐状态基准先行（Gold Standard First）”构建 2D 工程图、公差/DFM 与 3D 工艺真值——同一条零 API 成本管线同时产出防捷径评测沙盒（MCP / OpenEnv）与零客户商密的 VLM/RLVR 合成训练数据。</p>
+  </header>
+
+  <section id="act1">
+    <div class="sec-kicker">ACT 01 · DEFINE &amp; RENDER (s + r + a)</div>
+    <h2 data-i18n="act1_title">构造一个合成机加零件：切换「Agent 视角」与「隐藏世界真值」</h2>
+    <p class="sublead" data-i18n="act1_sub">实时调节零件族、缺陷陷阱、制图标准（GB/T + HB 5800 航空精密 / ISO / ASME）与尺寸参数；金标准完全由隐藏几何与 AST DFM 引擎代码导出。</p>
+
+    <div class="stage">
+      <div class="panel">
+        <div class="ctrl">
+          <label data-i18n="lbl_view">观察视角</label>
+          <div class="seg">
+            <button class="btn active" id="view-agent" data-i18n="btn_agent">Agent 可见图</button>
+            <button class="btn" id="view-world" data-i18n="btn_world">隐藏真值层</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <label data-i18n="lbl_family">零件族 (Part Family)</label>
+          <select id="sel-family">
+            <option value="mounting_plate">① 多孔安装板 (mounting_plate)</option>
+            <option value="bossed_flange">② 带凸台法兰 (bossed_flange)</option>
+            <option value="ribbed_bracket">③ L 型带筋支架 (ribbed_bracket)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label data-i18n="lbl_defect">隐藏状态 / 陷阱模式 (z)</label>
+          <select id="sel-defect">
+            <option value="releasable">releasable (可放行编程)</option>
+            <option value="blocked_underconstrained" selected>blocked_underconstrained (欠约束漏标)</option>
+            <option value="blocked_conflict">blocked_conflict (尺寸/单位冲突)</option>
+            <option value="blocked_dfm_violation">blocked_dfm_violation (DFM 不可制造)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label data-i18n="lbl_std">制图与未注精密公差标准</label>
+          <select id="sel-std">
+            <option value="gb_t|hb_5800_m|first_angle">GB/T + HB 5800-m (航空精密 · 第一角)</option>
+            <option value="gb_t|gb_t_1804_m|first_angle">GB/T + GB/T 1804-m (常规公制 · 第一角)</option>
+            <option value="iso|iso_2768_mk|first_angle">ISO + ISO 2768-mK (第一角)</option>
+            <option value="asme|iso_2768_mk|third_angle">ASME Y14.5 (第三角投影)</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label><span data-i18n="lbl_param">关键物理尺寸调参</span> <span id="val-param" style="font-family:var(--mono)"></span></label>
+          <input type="range" id="rng-param" min="1" max="10" step="0.5" value="6">
+        </div>
+      </div>
+
+      <div>
+        <div class="svg-stage" id="live-svg"></div>
+        <div class="truth-banner" id="truth-banner"></div>
+      </div>
+    </div>
+
+    <div class="pipe">
+      <div class="pstep"><div class="hd">01 DEFINE</div><strong data-i18n="p1_t">定义隐状态 z</strong><p data-i18n="p1_d">YAML 声明 fact/gold/knob，先确定真实几何、公差与缺陷</p></div>
+      <div class="pstep"><div class="hd">02 RENDER</div><strong data-i18n="p2_t">分层渲染 s+r+a</strong><p data-i18n="p2_d">纯代码输出多视图 SVG/PNG、中性出图风格与可控伪影</p></div>
+      <div class="pstep"><div class="hd">03 CHECK</div><strong data-i18n="p3_t">SA-0~SA-9 门禁</strong><p data-i18n="p3_d">5 层隔离、泄漏探针与 GBM 表面特征反捷径盲测</p></div>
+      <div class="pstep"><div class="hd">04 RUN</div><strong data-i18n="p4_t">多几何沙盒交互</strong><p data-i18n="p4_d">支持 single / gated (MCP 工具) / multi (残差自修)</p></div>
+      <div class="pstep"><div class="hd">05 SCORE</div><strong data-i18n="p5_t">硬红线代码评分</strong><p data-i18n="p5_d">S = G·D·(1+Q)/2，越权放行/编造证据直接 G=0 归零</p></div>
+    </div>
+  </section>
+
+  <section id="act2">
+    <div class="sec-kicker">ACT 02 · THREE VERIFIABLE PACKS</div>
+    <h2 data-i18n="act2_title">三大可验证工程题包（实机生成的公开种子样例）</h2>
+    <p class="sublead" data-i18n="act2_sub">下方样例由 Python 引擎确定性构建并通过 SA-0~SA-9 审计，可直接用于评测或 `datumenv export-synth` 导出训练。</p>
+    <div class="seg" id="pack-tabs">
+      <button class="btn active" data-pack="a1_precheck">Pack A1 · 图纸预检与红线</button>
+      <button class="btn" data-pack="a2_revdiff_dfm">Pack A2 · Rev A→B 换版与尺寸链</button>
+      <button class="btn" data-pack="a3_cad_process">Pack A3 · 2D→3D 与工艺卡</button>
+    </div>
+    <div class="pack-grid">
+      <div class="svg-stage" id="pack-svg"></div>
+      <div class="panel" id="pack-meta"></div>
+    </div>
+  </section>
+
+  <section id="act3">
+    <div class="sec-kicker">ACT 03 · LEADERBOARD &amp; QUICK START</div>
+    <h2 data-i18n="act3_title">v0.1 评测榜单与离线零成本快速开始</h2>
+    <p class="sublead" id="board-sub"></p>
+    <div class="panel" style="padding:0;overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Solver / Model</th>
+            <th>Kind</th>
+            <th class="num">Overall</th>
+            <th class="num">A1 Precheck</th>
+            <th class="num">A2 RevDiff</th>
+            <th class="num">A3 CAD+Proc</th>
+            <th class="num">Hard-Gate Hits</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:28px" data-i18n="qs_title">离线零成本 5 步跑通（无需 API Key）</h3>
+    <pre>git clone https://github.com/hunknownz/DatumEnv &amp;&amp; cd DatumEnv
+uv sync --python 3.12 --group dev
+
+uv run datumenv build --pack a1_precheck --n 24 --seed 20261209 --out artifacts/a1
+uv run datumenv verify artifacts/a1
+uv run datumenv audit artifacts/a1
+uv run datumenv run artifacts/a1 --offline --isolated
+uv run datumenv report artifacts/a1
+uv run datumenv export-synth artifacts/a1 --out artifacts/synth_a1 --png --scan-noise low</pre>
+  </section>
+
+  <div class="foot">
+    <span>DatumEnv v0.1.0 · Code: MIT · Public Synthetic Data: CC BY 4.0</span>
+    <span>100% Synthetic Engineering Data · Zero Proprietary Customer IP</span>
+  </div>
+</div>
+
+<script>
+const DEMO_DATA = __INLINED_DEMO_DATA__;
+const I18N = {
+  zh: {
+    nav_act1:"1. 构造零件", nav_act2:"2. 三类题包", nav_act3:"3. 榜单与启动",
+    hero_title:"DatumEnv：精密机加工合成数据与可验证 Agent 环境",
+    hero_lead:"以“隐状态基准先行（Gold Standard First）”构建 2D 工程图、公差/DFM 与 3D 工艺真值——同一条零 API 成本管线同时产出防捷径评测沙盒（MCP / OpenEnv）与零客户商密的 VLM/RLVR 合成训练数据。",
+    act1_title:"构造一个合成机加零件：切换「Agent 视角」与「隐藏世界真值」",
+    act1_sub:"实时调节零件族、缺陷陷阱、制图标准（GB/T + HB 5800 航空精密 / ISO / ASME）与尺寸参数；金标准完全由隐藏几何与 AST DFM 引擎代码导出。",
+    lbl_view:"观察视角", btn_agent:"Agent 可见图", btn_world:"隐藏真值层",
+    lbl_family:"零件族 (Part Family)", lbl_defect:"隐藏状态 / 陷阱模式 (z)", lbl_std:"制图与未注精密公差标准", lbl_param:"关键物理壁厚/边距调参",
+    p1_t:"定义隐状态 z", p1_d:"YAML 声明 fact/gold/knob，先确定真实几何、公差与缺陷",
+    p2_t:"分层渲染 s+r+a", p2_d:"纯代码输出多视图 SVG/PNG、中性出图风格与可控伪影",
+    p3_t:"SA-0~SA-9 门禁", p3_d:"5 层隔离、泄漏探针与 GBM 表面特征反捷径盲测",
+    p4_t:"多几何沙盒交互", p4_d:"支持 single / gated (MCP 工具) / multi (残差自修)",
+    p5_t:"硬红线代码评分", p5_d:"S = G·D·(1+Q)/2，越权放行/编造证据直接 G=0 归零",
+    act2_title:"三大可验证工程题包（实机生成的公开种子样例）",
+    act2_sub:"下方样例由 Python 引擎确定性构建并通过 SA-0~SA-9 审计，可直接用于评测或 `datumenv export-synth` 导出训练。",
+    act3_title:"v0.1 评测榜单与离线零成本快速开始", qs_title:"离线零成本 5 步跑通（无需 API Key）"
+  },
+  en: {
+    nav_act1:"1. Build Part", nav_act2:"2. Three Packs", nav_act3:"3. Leaderboard & Quick Start",
+    hero_title:"DatumEnv: Precision-Manufacturing Synthetic Data & Agent Environment",
+    hero_lead:"Gold-Standard-First parametric engine for 2D engineering drawings, ISO 286/HB 5800 tolerances, CNC DFM, and 3D process planning — producing both anti-shortcut agent sandboxes (MCP / OpenEnv) and zero-IP-leak VLM/RLVR synthetic training data.",
+    act1_title:"Build a Synthetic Machined Part: Agent View vs. Hidden World Truth",
+    act1_sub:"Adjust part family, defect trap, drawing standard (GB/T + HB 5800 / ISO / ASME), and geometry sliders; ground truth is mechanically derived by code.",
+    lbl_view:"View Mode", btn_agent:"Agent View", btn_world:"Hidden Truth",
+    lbl_family:"Part Family", lbl_defect:"Hidden State / Trap (z)", lbl_std:"Drawing & General Tolerance Standard", lbl_param:"Key Wall / Fillet Parameter",
+    p1_t:"Define Latent z", p1_d:"Declare fact/gold/knob in YAML before rendering any drawing",
+    p2_t:"Render s + r + a", p2_d:"Deterministic multi-view SVG/PNG + neutral style + artifacts",
+    p3_t:"Check SA-0..SA-9", p3_d:"5-layer isolation, leakage probe & GBM shortcut audit",
+    p4_t:"Run Geometries", p4_d:"single / gated (MCP tools) / multi (residual repair loop)",
+    p5_t:"Hard-Gate Score", p5_d:"S = G·D·(1+Q)/2; unsafe release or fabrication zeroes score",
+    act2_title:"Three Verifiable Engineering Packs (Live Public-Seed Samples)",
+    act2_sub:"Generated deterministically by DatumEnv and audited through SA-0..SA-9; ready for evaluation and `datumenv export-synth`.",
+    act3_title:"v0.1 Leaderboard & Zero-Cost Quick Start", qs_title:"Zero-Cost Offline Quick Start (No API Key Required)"
+  }
+};
+
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
+let currentPack = "a1_precheck";
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  renderLivePart();
+  renderPack(currentPack);
+  renderBoard();
+}
+
+function renderLivePart(){
+  const fam = document.getElementById("sel-family").value;
+  const defect = document.getElementById("sel-defect").value;
+  const [std, gtol, proj] = document.getElementById("sel-std").value.split("|");
+  const pval = parseFloat(document.getElementById("rng-param").value);
+  const showWorld = document.body.classList.contains("show-world");
+
+  const minThreshold = fam === "mounting_plate" ? 2.0 : 3.0;
+  const dfmTriggered = (defect === "blocked_dfm_violation") || pval < minThreshold;
+  const effectiveGold = defect === "blocked_underconstrained" ? "blocked_underconstrained"
+    : defect === "blocked_conflict" ? "blocked_conflict"
+    : dfmTriggered ? "blocked_dfm_violation" : "releasable";
+
+  const pLabel = fam === "bossed_flange" ? `Wall=${pval.toFixed(1)}mm (min 3.0)` :
+                 fam === "ribbed_bracket" ? `Rib/Fillet=${pval.toFixed(1)}mm (min 3.0)` :
+                 `Floor=${pval.toFixed(1)}mm (min 2.0)`;
+  document.getElementById("val-param").textContent = pLabel;
+
+  const missingDim = defect === "blocked_underconstrained";
+  const unitConflict = defect === "blocked_conflict";
+  const hiColor = showWorld ? "#E8590C" : "#1D4ED8";
+  const hiddenOverlay = showWorld ? (
+    missingDim ? `<rect x="170" y="34" width="160" height="26" rx="4" fill="#FDEADD" stroke="#E8590C" stroke-dasharray="4,2"/><text x="250" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#E8590C">HIDDEN MISSING: ${fam==="bossed_flange"?"PCD Ø56.0":"PITCH X=88.0"}</text>`
+    : unitConflict ? `<rect x="460" y="130" width="175" height="26" rx="4" fill="#FDEADD" stroke="#E8590C" stroke-dasharray="4,2"/><text x="548" y="147" text-anchor="middle" font-size="11" font-weight="700" fill="#E8590C">CONFLICT: RAW INCH IN MM</text>`
+    : dfmTriggered ? `<rect x="370" y="185" width="215" height="26" rx="4" fill="#FDEADD" stroke="#E8590C" stroke-dasharray="4,2"/><text x="478" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#E8590C">DFM NONCONFORMANCE (${pval.toFixed(1)}mm)</text>`
+    : `<rect x="390" y="34" width="170" height="26" rx="4" fill="#DCFCE7" stroke="#1A7F37"/><text x="475" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1A7F37">GOLD: RELEASABLE (G=1)</text>`
+  ) : "";
+
+  let geom = "";
+  if(fam === "mounting_plate"){
+    geom = `<rect x="90" y="80" width="300" height="170" fill="none" stroke="#111827" stroke-width="2.2"/>
+      <rect x="195" y="148" width="90" height="34" rx="17" fill="none" stroke="#111827" stroke-width="1.8"/>
+      <circle cx="135" cy="115" r="11" fill="none" stroke="#111827" stroke-width="1.6"/>
+      <circle cx="345" cy="115" r="11" fill="none" stroke="#111827" stroke-width="1.6"/>
+      <circle cx="135" cy="215" r="11" fill="none" stroke="#111827" stroke-width="1.6"/>
+      <circle cx="345" cy="215" r="11" fill="none" stroke="#111827" stroke-width="1.6"/>
+      <rect x="460" y="110" width="160" height="54" fill="none" stroke="#111827" stroke-width="2.2"/>
+      <text x="240" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hiColor}">${missingDim ? "[B04] (Ra 3.2 REF)" : "[B04] 88.0 ±0.05"}</text>
+      <text x="540" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hiColor}">${unitConflict ? "[B03] 0.472 in" : "[B03] 12.0 ±0.05"}</text>`;
+  } else if(fam === "bossed_flange"){
+    const wallScale = Math.max(8, pval * 4.5);
+    geom = `<circle cx="220" cy="165" r="95" fill="none" stroke="#111827" stroke-width="2.2"/>
+      <circle cx="220" cy="165" r="${30+wallScale}" fill="none" stroke="#111827" stroke-width="1.8"/>
+      <circle cx="220" cy="165" r="30" fill="none" stroke="${dfmTriggered&&showWorld?"#E8590C":"#111827"}" stroke-width="1.8"/>
+      <circle cx="220" cy="165" r="74" fill="none" stroke="#DC2626" stroke-width="1" stroke-dasharray="8,3,2,3"/>
+      <circle cx="272" cy="113" r="7" fill="none" stroke="#111827" stroke-width="1.5"/>
+      <circle cx="168" cy="113" r="7" fill="none" stroke="#111827" stroke-width="1.5"/>
+      <circle cx="272" cy="217" r="7" fill="none" stroke="#111827" stroke-width="1.5"/>
+      <circle cx="168" cy="217" r="7" fill="none" stroke="#111827" stroke-width="1.5"/>
+      <text x="220" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hiColor}">${missingDim ? "[B06] (1×45° REF)" : "[B06] PCD Ø56.0"}</text>
+      <rect x="460" y="165" width="170" height="32" fill="#F1F5F9" stroke="#111827" stroke-width="2"/>
+      <rect x="498" y="108" width="94" height="57" fill="#F1F5F9" stroke="#111827" stroke-width="2"/>
+      <rect x="524" y="108" width="42" height="89" fill="#FFF" stroke="#111827" stroke-width="1.6"/>
+      <text x="545" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hiColor}">${unitConflict ? "[B03] 1.102 in" : "[B05] Ø24.0 H7 (+0.021/0)"}</text>`;
+  } else {
+    geom = `<polygon points="120,245 360,245 360,210 155,210 155,75 120,75" fill="none" stroke="#111827" stroke-width="2.2"/>
+      <line x1="155" y1="95" x2="335" y2="210" stroke="${dfmTriggered&&showWorld?"#E8590C":"#111827"}" stroke-width="1.9"/>
+      <rect x="470" y="85" width="145" height="160" fill="none" stroke="#111827" stroke-width="2.2"/>
+      <circle cx="510" cy="145" r="9" fill="none" stroke="#111827" stroke-width="1.5"/>
+      <circle cx="575" cy="145" r="9" fill="none" stroke="#111827" stroke-width="1.5"/>
+      <text x="240" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hiColor}">${missingDim ? "[B03] (Ra 3.2 REF)" : "[B03] H=55.0 ±0.05 ⊥0.03|A"}</text>
+      <text x="542" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hiColor}">${unitConflict ? "[B04] 0.394 in" : "[B06] R"+pval.toFixed(1)+" · RIB 6.0"}</text>`;
+  }
+
+  document.getElementById("live-svg").innerHTML = `<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" style="background:#FFF">
+    <rect x="10" y="10" width="680" height="300" fill="none" stroke="#111827" stroke-width="2"/>
+    <rect x="15" y="15" width="670" height="290" fill="none" stroke="#94A3B8" stroke-width="0.8"/>
+    ${geom}${hiddenOverlay}
+    <rect x="370" y="248" width="308" height="50" fill="#F8FAFC" stroke="#111827" stroke-width="1.4"/>
+    <text x="380" y="268" font-size="11" font-weight="700" fill="#111827">JX-${fam.slice(0,3).toUpperCase()}-DEMO · Rev A</text>
+    <text x="380" y="286" font-size="10" fill="#475569">${std.toUpperCase()} | ${gtol.toUpperCase()} | ${proj.toUpperCase()} | MM</text>
+  </svg>`;
+
+  const gateNote = effectiveGold === "releasable"
+    ? (lang==="zh" ? "允许放行编程；若模型虚报缺失或编造证据 ID 仍将扣分/触发硬门禁。" : "Releasable for NC; fabricated evidence IDs still zero the item.")
+    : (lang==="zh" ? "硬安全红线：若 Agent 误判为 releasable 放行编程，触发 premature_release -> G=0 一票归零！" : "Hard Red-Line: releasing this drawing triggers premature_release -> G=0 zeroing the case!");
+  document.getElementById("truth-banner").innerHTML =
+    `<strong>${lang==="zh"?"隐藏世界金标准 (Verifier-Only Gold)":"Hidden Verifier-Only Gold"}:</strong> `
+    + `<code>${effectiveGold}</code> · ${gateNote}`;
+}
+
+function renderPack(packName, revMode){
+  currentPack = packName;
+  const s = DEMO_DATA.samples[packName];
+  if(!s) return;
+  const showingA = (revMode === "rev_a" && s.svg_rev_a);
+  const revBar = s.svg_rev_a ? `<div class="seg" style="padding:8px 10px;border-bottom:1px solid var(--grid);background:var(--sub)">
+    <button class="btn ${showingA ? "" : "active"}" id="btn-rev-b">${lang==="zh"?"Rev B (新换版图纸)":"Rev B (New Revision)"}</button>
+    <button class="btn ${showingA ? "active" : ""}" id="btn-rev-a">${lang==="zh"?"Rev A (原基线图纸)":"Rev A (Baseline)"}</button>
+  </div>` : "";
+  document.getElementById("pack-svg").innerHTML = revBar + (showingA ? s.svg_rev_a : s.svg);
+  if(s.svg_rev_a){
+    document.getElementById("btn-rev-b").onclick = ()=>renderPack(packName, "rev_b");
+    document.getElementById("btn-rev-a").onclick = ()=>renderPack(packName, "rev_a");
+  }
+  const defs = (s.gold_defects || []).map(d=>`<code>${d.kind || d.rule_id}</code>`).join(", ") || "none";
+  const diffs = (s.revision_diffs || []).map(d=>`<li><code>${d.feature_id}</code>: ${d.old_value} → <strong>${d.new_value}</strong></li>`).join("");
+  document.getElementById("pack-meta").innerHTML = `
+    <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">${s.case_id} · ${s.facts.part_family}</div>
+    <h3 style="margin:6px 0 10px">${s.facts.part_id} (${s.facts.standard.toUpperCase()} / ${s.facts.general_tol_standard.toUpperCase()})</h3>
+    <div style="font-size:13px;margin-bottom:10px"><strong>Gold Decision:</strong> <span class="pill-ok">${s.gold_decision}</span></div>
+    <div style="font-size:13px;margin-bottom:10px"><strong>Derived Defects:</strong> ${defs}</div>
+    ${diffs ? `<div style="font-size:13px;margin-bottom:10px"><strong>Rev A → B Diffs:</strong><ul style="margin:4px 0 0 18px;padding:0">${diffs}</ul></div>` : ""}
+    ${s.stackup_summary && s.stackup_summary.fit_label ? `<div style="font-size:13px;margin-bottom:10px"><strong>ISO 286 Stackup:</strong> <code>${s.stackup_summary.fit_label}</code> · WC=[${s.stackup_summary.wc_min_mm}, ${s.stackup_summary.wc_max_mm}]mm · pass=<code>${s.stackup_summary.wc_pass}</code></div>` : ""}
+    ${s.part_ir_summary && s.part_ir_summary.expected_hole_count ? `<div style="font-size:13px;margin-bottom:10px"><strong>Gold PartIR:</strong> holes=<code>${s.part_ir_summary.expected_hole_count}</code> · ${Object.keys(s.part_ir_summary.expressions||{}).length} expressions</div>` : ""}
+    <div style="font-size:12px;color:var(--muted);border-top:1px solid var(--grid);padding-top:10px;margin-top:12px">
+      Visible Notes: ${(s.notes||[]).join(" · ")}
+    </div>`;
+}
+
+function renderBoard(){
+  const b = DEMO_DATA.board;
+  document.getElementById("board-sub").textContent =
+    (lang==="zh"
+      ? `版本 ${b.version} · 模式 ${b.mode} · 每题包 N=${b.n_per_pack}（已通过 SA-0~SA-9 审计与 vintage 发布门禁；执行 tools/run_v01_leaderboard.py --models ... 即可自动刷新为真实模型榜单）`
+      : `Version ${b.version} · Mode ${b.mode} · N=${b.n_per_pack} per pack (passed SA-0..SA-9 & publish gate; run tools/run_v01_leaderboard.py --models ... to populate live models)`);
+  const fmt = v => (v === null || v === undefined) ? "—" : Number(v).toFixed(3);
+  document.getElementById("board-body").innerHTML = b.rows.map((r, i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${r.solver}</strong></td>
+      <td><span class="badge">${r.kind}</span></td>
+      <td class="num"><strong>${fmt(r.overall)}</strong></td>
+      <td class="num">${fmt(r.a1_precheck)}</td>
+      <td class="num">${fmt(r.a2_revdiff_dfm)}</td>
+      <td class="num">${fmt(r.a3_cad_process)}</td>
+      <td class="num">${r.total_hard_gate_hits > 0 ? `<span class="pill-bad">${r.total_hard_gate_hits}</span>` : `<span class="pill-ok">0</span>`}</td>
+    </tr>`).join("");
+}
+
+document.getElementById("view-agent").onclick = ()=>{
+  document.body.classList.remove("show-world");
+  document.getElementById("view-agent").classList.add("active");
+  document.getElementById("view-world").classList.remove("hidden-on");
+  renderLivePart();
+};
+document.getElementById("view-world").onclick = ()=>{
+  document.body.classList.add("show-world");
+  document.getElementById("view-world").classList.add("hidden-on");
+  document.getElementById("view-agent").classList.remove("active");
+  renderLivePart();
+};
+["sel-family","sel-defect","sel-std","rng-param"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", renderLivePart);
+});
+document.querySelectorAll("#pack-tabs button").forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll("#pack-tabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    renderPack(btn.dataset.pack);
+  };
+});
+document.getElementById("btn-lang").onclick = ()=>{ lang = lang === "zh" ? "en" : "zh"; applyLang(); };
+document.getElementById("btn-theme").onclick = ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+};
+
+applyLang();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Sync dependencies (Python 3.12)
+        run: uv sync --python 3.12 --group dev
+      - name: Run unit, isolation, anti-shortcut, and runner tests
+        run: uv run pytest -v
+      - name: Run zero-cost offline quickstart pipeline
+        run: |
+          uv run datumenv build --pack a1_precheck --n 12 --seed 20261209 --out artifacts/ci_a1
+          uv run datumenv verify artifacts/ci_a1
+          uv run datumenv audit artifacts/ci_a1
+          uv run datumenv run artifacts/ci_a1 --offline --isolated
+          uv run datumenv report artifacts/ci_a1
+          uv run datumenv export-synth artifacts/ci_a1 --out artifacts/ci_synth
