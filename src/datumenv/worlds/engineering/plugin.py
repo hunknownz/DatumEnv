@@ -268,7 +268,7 @@ class EngineeringWorld:
                 "style_name": rendered.style_name,
             }
             gold = {
-                "decision": rendered.gold_decision,
+                "decision": family if pack_name == "a3_cad_process" else rendered.gold_decision,
                 "defects": rendered.gold_defects,
                 "dfm_findings": [
                     {"rule_id": f.rule_id, "feature_id": f.feature_id, "severity": f.severity}
