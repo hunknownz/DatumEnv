@@ -1,0 +1,37 @@
+# Python & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local overrides (NEVER commit)
+.env
+.env.*
+!.env.example
+config.local.yaml
+*.key
+*.pem
+
+# Local private overlays & customer data (HARD BOUNDARY)
+overlays/
+private/
+*.local.yaml
+
+# Runtime outputs & ledgers
+artifacts/
+.datumenv/
+budget.json
+*.budget.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

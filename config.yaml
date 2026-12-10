@@ -1,0 +1,71 @@
+# DatumEnv default configuration.
+# Override locally via `config.local.yaml` or `DATUMENV_CONFIG_OVERLAY`.
+
+defaults:
+  language: zh                  # zh | en
+  standard: gb_t                # gb_t | iso | asme
+  general_tol_standard: gb_t_1804_m  # gb_t_1804_m | iso_2768_mk | hb_5800_m
+  projection: first_angle       # first_angle | third_angle
+  unit: mm                      # mm | inch
+  output_root: artifacts
+
+board:
+  official: false
+  public_seed_hashes: []
+
+paid:
+  max_resends: 2
+  request_timeout_s: 120
+  default_temperature: 0.0
+  max_concurrency: 4
+
+backends:
+  openrouter:
+    url: https://openrouter.ai/api/v1/chat/completions
+    key_env: OPENROUTER_API_KEY
+    headers:
+      HTTP-Referer: https://github.com/hunknownz/DatumEnv
+      X-Title: DatumEnv
+  openai:
+    url: https://api.openai.com/v1/chat/completions
+    key_env: OPENAI_API_KEY
+  deepseek:
+    url: https://api.deepseek.com/v1/chat/completions
+    key_env: DEEPSEEK_API_KEY
+  dashscope:
+    url: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+    key_env: DASHSCOPE_API_KEY
+  local:
+    url_env: LOCAL_LLM_BASE_URL
+    url: http://127.0.0.1:11434/v1/chat/completions
+    key_env: LOCAL_LLM_API_KEY
+
+# Example model entries (activate by providing matching keys in local `.env` or `config.local.yaml`)
+models:
+  gpt-4o-mini:
+    backend: openrouter
+    model: openai/gpt-4o-mini
+    max_tokens: 4096
+    supports_vision: true
+    supports_tools: true
+    price:
+      input_per_million_usd: 0.15
+      output_per_million_usd: 0.60
+  deepseek-chat:
+    backend: deepseek
+    model: deepseek-chat
+    max_tokens: 4096
+    supports_vision: false
+    supports_tools: true
+    price:
+      input_per_million_usd: 0.27
+      output_per_million_usd: 1.10
+  local-qwen:
+    backend: local
+    model: qwen2.5:32b
+    max_tokens: 4096
+    supports_vision: false
+    supports_tools: true
+    price:
+      input_per_million_usd: 0.0
+      output_per_million_usd: 0.0
