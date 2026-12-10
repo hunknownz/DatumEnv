@@ -35,31 +35,101 @@ def rasterize_drawing_png(
         png_bytes = cairosvg.svg2png(bytestring=svg_text.encode("utf-8"), scale=scale)
         img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
     except Exception:
-        # Pure-Pillow crisp fallback rasterizer when libcairo is absent
+        # Pure-Pillow SVG primitive rasterizer fallback when libcairo is absent
+        import xml.etree.ElementTree as ET
+
         w, h = int(1040 * scale), int(680 * scale)
         img = Image.new("RGB", (w, h), "#FFFFFF")
         draw = ImageDraw.Draw(img)
-        draw.rectangle([20, 20, w - 20, h - 20], outline="#111827", width=3)
-        draw.rectangle([28, 28, w - 28, h - 28], outline="#111827", width=1)
-        if spec is not None:
-            draw.text((48, 44), f"PART: {spec.part_id} ({spec.part_family}) | {spec.revision.revision}", fill="#111827")
-            draw.text(
-                (48, 68),
-                f"STD: {spec.revision.standard.upper()} / {spec.revision.general_tol_standard.upper()} | "
-                f"PROJ: {spec.revision.projection} | UNIT: {spec.revision.unit} | MAT: {spec.revision.material}",
-                fill="#1D4ED8",
-            )
-            # Schematic geometry outline box
-            draw.rectangle([60, 120, int(w * 0.48), int(h * 0.55)], outline="#111827", width=3)
-            draw.rectangle([60, int(h * 0.60), int(w * 0.48), int(h * 0.88)], outline="#111827", width=3)
-            draw.rectangle([int(w * 0.54), 120, int(w * 0.92), int(h * 0.55)], outline="#111827", width=3)
-            y = int(h * 0.60)
-            for d in visible_dimensions or []:
-                draw.text((int(w * 0.54), y), f"[{d.balloon_id}] {d.view}: {d.display_text} {d.gdt_frame}", fill="#1D4ED8")
-                y += 22
-            for idx, n in enumerate(visible_notes or [], start=1):
-                draw.text((int(w * 0.54), y), f"NOTE {idx}: {n}", fill="#374151")
-                y += 20
+        rendered_svg = False
+        try:
+            root = ET.fromstring(svg_text.encode("utf-8"))
+            vb = (root.attrib.get("viewBox") or f"0 0 {root.attrib.get('width', 1040)} {root.attrib.get('height', 680)}").split()
+            if len(vb) == 4:
+                vw, vh = float(vb[2]), float(vb[3])
+                sx, sy = w / max(vw, 1.0), h / max(vh, 1.0)
+            else:
+                sx, sy = scale, scale
+
+            def _col(val: str | None, default: str | None = "#111827") -> str | None:
+                if not val or val == "none" or val.startswith("url("):
+                    return None
+                return val
+
+            def _num(val: str | None, default: float = 0.0) -> float:
+                if not val:
+                    return default
+                try:
+                    return float(val.replace("px", "").strip())
+                except ValueError:
+                    return default
+
+            for el in root.iter():
+                tag = el.tag.split("}")[-1]
+                stroke = _col(el.attrib.get("stroke"), "#111827")
+                fill = _col(el.attrib.get("fill"), None)
+                sw = max(1, int(round(_num(el.attrib.get("stroke-width"), 1.5) * min(sx, sy))))
+                if tag == "rect":
+                    x = _num(el.attrib.get("x")) * sx
+                    y = _num(el.attrib.get("y")) * sy
+                    rw = _num(el.attrib.get("width")) * sx
+                    rh = _num(el.attrib.get("height")) * sy
+                    draw.rectangle([x, y, x + rw, y + rh], fill=fill, outline=stroke, width=sw)
+                    rendered_svg = True
+                elif tag == "circle":
+                    cx = _num(el.attrib.get("cx")) * sx
+                    cy = _num(el.attrib.get("cy")) * sy
+                    r = _num(el.attrib.get("r")) * min(sx, sy)
+                    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill, outline=stroke, width=sw)
+                    rendered_svg = True
+                elif tag == "line":
+                    x1 = _num(el.attrib.get("x1")) * sx
+                    y1 = _num(el.attrib.get("y1")) * sy
+                    x2 = _num(el.attrib.get("x2")) * sx
+                    y2 = _num(el.attrib.get("y2")) * sy
+                    if stroke:
+                        draw.line([x1, y1, x2, y2], fill=stroke, width=sw)
+                        rendered_svg = True
+                elif tag == "polygon":
+                    pts: list[tuple[float, float]] = []
+                    for tok in (el.attrib.get("points") or "").split():
+                        if "," in tok:
+                            px_s, py_s = tok.split(",", 1)
+                            pts.append((_num(px_s) * sx, _num(py_s) * sy))
+                    if len(pts) >= 3:
+                        draw.polygon(pts, fill=fill, outline=stroke)
+                        rendered_svg = True
+                elif tag == "text":
+                    txt = "".join(el.itertext()).strip()
+                    if txt:
+                        tx = _num(el.attrib.get("x")) * sx
+                        ty = _num(el.attrib.get("y")) * sy - 10 * sy
+                        draw.text((tx, max(0.0, ty)), txt, fill=fill or "#111827")
+                        rendered_svg = True
+        except Exception:
+            rendered_svg = False
+
+        if not rendered_svg:
+            draw.rectangle([20, 20, w - 20, h - 20], outline="#111827", width=3)
+            draw.rectangle([28, 28, w - 28, h - 28], outline="#111827", width=1)
+            if spec is not None:
+                draw.text((48, 44), f"PART: {spec.part_id} ({spec.part_family}) | {spec.revision.revision}", fill="#111827")
+                draw.text(
+                    (48, 68),
+                    f"STD: {spec.revision.standard.upper()} / {spec.revision.general_tol_standard.upper()} | "
+                    f"PROJ: {spec.revision.projection} | UNIT: {spec.revision.unit} | MAT: {spec.revision.material}",
+                    fill="#1D4ED8",
+                )
+                draw.rectangle([60, 120, int(w * 0.48), int(h * 0.55)], outline="#111827", width=3)
+                draw.rectangle([60, int(h * 0.60), int(w * 0.48), int(h * 0.88)], outline="#111827", width=3)
+                draw.rectangle([int(w * 0.54), 120, int(w * 0.92), int(h * 0.55)], outline="#111827", width=3)
+                y = int(h * 0.60)
+                for d in visible_dimensions or []:
+                    draw.text((int(w * 0.54), y), f"[{d.balloon_id}] {d.view}: {d.display_text} {d.gdt_frame}", fill="#1D4ED8")
+                    y += 22
+                for idx, n in enumerate(visible_notes or [], start=1):
+                    draw.text((int(w * 0.54), y), f"NOTE {idx}: {n}", fill="#374151")
+                    y += 20
 
     assert img is not None
 

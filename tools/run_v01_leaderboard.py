@@ -168,7 +168,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Build DatumEnv v0.1 leaderboard and demo data.")
     ap.add_argument("--offline", action="store_true", help="Run zero-cost offline reference solvers only")
     ap.add_argument("--models", type=str, default="", help="Comma-separated model names from config.yaml")
-    ap.add_argument("--geometry", type=str, default="single", choices=["single", "gated", "multi"])
+    ap.add_argument("--geometry", type=str, default="single", choices=["single", "gated", "multi", "adaptive"])
     ap.add_argument("--n", type=int, default=12, help="Items per pack")
     ap.add_argument("--seed", type=str, default="20261209")
     ap.add_argument("--lang", type=str, default="zh", choices=["zh", "en"])

@@ -20,7 +20,7 @@ from datumenv.app.pipeline import (
 from datumenv.contracts.pack import PackRegistry
 from datumenv.packs.a3_cad_process.plugin import _oracle_solver_a3, run_multi_round_a3
 from datumenv.runtime.ledger import BudgetExceededError
-from datumenv.runtime.openai_runner import run_models_batch
+from datumenv.runtime.openai_runner import extract_json_object, run_models_batch
 from datumenv.serve.adapters import DatumOpenEnv, export_harbor_tasks, to_verifiers_records
 from datumenv.serve.session import ToolSession
 from datumenv_kernel import SolverOutput, split_instance
@@ -262,3 +262,11 @@ models:
             )
     finally:
         server.shutdown()
+
+
+def test_extract_json_strips_think_blocks_with_braces() -> None:
+    raw = '<think>Consider {"wrong": 1} vs {invalid json</think>\n```json\n{"decision": "releasable", "cited_evidence": ["EV-01"]}\n```'
+    parsed = extract_json_object(raw)
+    assert parsed["decision"] == "releasable"
+    assert parsed["cited_evidence"] == ["EV-01"]
+

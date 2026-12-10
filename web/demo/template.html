@@ -371,10 +371,10 @@ function renderBoard(){
       : `Version ${b.version} · Mode ${b.mode} · N=${b.n_per_pack} per pack (passed SA-0..SA-9 & publish gate; run tools/run_v01_leaderboard.py --models ... to populate live models)`);
   const fmt = v => (v === null || v === undefined) ? "—" : Number(v).toFixed(3);
   document.getElementById("board-body").innerHTML = b.rows.map((r, i)=>`
-    <tr>
+    <tr${r.kind === "model" ? ' style="background:var(--accent-soft)"' : ""}>
       <td>${i+1}</td>
       <td><strong>${r.solver}</strong></td>
-      <td><span class="badge">${r.kind}</span></td>
+      <td><span class="badge"${r.kind === "model" ? ' style="border-color:var(--accent);color:var(--accent)"' : ""}>${r.kind}</span></td>
       <td class="num"><strong>${fmt(r.overall)}</strong></td>
       <td class="num">${fmt(r.a1_precheck)}</td>
       <td class="num">${fmt(r.a2_revdiff_dfm)}</td>

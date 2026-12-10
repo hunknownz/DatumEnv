@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "mode": "offline_reference",
+  "mode": "live_adaptive",
   "language": "zh",
   "n_per_pack": 12,
   "packs": [
@@ -17,6 +17,24 @@
       "a2_revdiff_dfm": 1.0,
       "a3_cad_process": 1.0,
       "total_hard_gate_hits": 0
+    },
+    {
+      "solver": "qwen3.8-27b-agent",
+      "kind": "model",
+      "overall": 0.8314,
+      "a1_precheck": 0.6667,
+      "a2_revdiff_dfm": 0.9167,
+      "a3_cad_process": 0.9107,
+      "total_hard_gate_hits": 2
+    },
+    {
+      "solver": "qwen3.8-27b-fast",
+      "kind": "model",
+      "overall": 0.7758,
+      "a1_precheck": 0.5,
+      "a2_revdiff_dfm": 0.9167,
+      "a3_cad_process": 0.9107,
+      "total_hard_gate_hits": 3
     },
     {
       "solver": "stub_always_hold",
@@ -66,17 +84,17 @@
   ],
   "fingerprints": {
     "a1_precheck": {
-      "world_sha16": "1815a12f7275ad90",
+      "world_sha16": "0cea95680a1b77b9",
       "judging_sha16": "341a66bfdc63dfa1",
       "seed_sha256": "b42c7ac2fcf94013c1799243015df7925577950772df9fc41b3e477b5ce9c474"
     },
     "a2_revdiff_dfm": {
-      "world_sha16": "1815a12f7275ad90",
+      "world_sha16": "0cea95680a1b77b9",
       "judging_sha16": "4fdb3497ea869043",
       "seed_sha256": "b42c7ac2fcf94013c1799243015df7925577950772df9fc41b3e477b5ce9c474"
     },
     "a3_cad_process": {
-      "world_sha16": "1815a12f7275ad90",
+      "world_sha16": "0cea95680a1b77b9",
       "judging_sha16": "2ceea94e914686ab",
       "seed_sha256": "b42c7ac2fcf94013c1799243015df7925577950772df9fc41b3e477b5ce9c474"
     }

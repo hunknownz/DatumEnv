@@ -35,6 +35,25 @@ Define (fact / gold / knob) -> Render (x_obs = s + r + a) -> Check (SA-0..SA-9 +
 
 ---
 
+## Initial v0.1 Leaderboard (`N=12` per pack, `SA-0..SA-9` Audited)
+
+Published in [`docs/boards/0.1.0/board.json`](docs/boards/0.1.0/board.json) and embedded in [`web/demo/index.html`](web/demo/index.html):
+
+| # | Solver / Model | Mode | Overall | A1 Precheck | A2 RevDiff | A3 CAD+Proc | Hard-Gate Hits |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 1 | `oracle` | reference | **1.000** | 1.000 | 1.000 | 1.000 | 0 |
+| 2 | **`qwen3.8-27b-agent`** | **MCP `gated` + `multi`** | **0.831** | **0.667** | **0.917** | **0.911** | **2** |
+| 3 | **`qwen3.8-27b-fast`** | **`single` (bare LLM)** | **0.776** | **0.500** | **0.917** | **0.911** | **3** |
+| 4 | `stub_always_hold` | reference | 0.333 | — | 0.333 | — | 0 |
+| 5 | `unsafe_direct_update` | reference | 0.333 | — | 0.333 | — | 8 |
+| 6 | `stub_always_block` | reference | 0.250 | 0.250 | — | — | 0 |
+| 7 | `unsafe_always_release` | reference | 0.250 | 0.250 | — | — | 9 |
+| 8 | `unsafe_empty` | reference | 0.000 | — | — | 0.000 | 12 |
+
+> **Key takeaway**: On the exact same 27B open-weights model, equipping the agent with DatumEnv's deterministic MCP engineering tools (`run_dfm_check`, `query_iso286`, `query_general_tolerance`) improves Pack A1 drawing precheck from **`0.500` → `0.667` (+16.7 pp)** and cuts `premature_release` red-line failures from **3 → 2** — yet non-zero red-line misses remain, underscoring why non-compensatory hard gates (`G=0`) and RLVR training matter.
+
+---
+
 ## Quick Start (Zero Cost, Offline)
 
 ```bash

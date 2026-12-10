@@ -25,13 +25,14 @@ from datumenv.worlds.engineering.rasterizer import rasterize_drawing_png
 from datumenv_kernel import SolverOutput, SolverPayload, StepObservation, leakage_probe, split_instance
 
 _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.S)
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.S)
 
 
 def extract_json_object(text: str) -> dict[str, Any]:
-    """Robustly parse a JSON object from raw LLM text or fenced markdown."""
-    text = (text or "").strip()
-    m = _JSON_BLOCK_RE.search(text)
-    candidate = m.group(1) if m else text
+    """Robustly parse a JSON object from raw LLM text, stripping `<think>` blocks and markdown fences."""
+    cleaned = _THINK_BLOCK_RE.sub("", text or "").strip()
+    m = _JSON_BLOCK_RE.search(cleaned)
+    candidate = m.group(1) if m else cleaned
     start = candidate.find("{")
     end = candidate.rfind("}")
     if start != -1 and end != -1 and end > start:
@@ -39,30 +40,56 @@ def extract_json_object(text: str) -> dict[str, Any]:
             return json.loads(candidate[start : end + 1])
         except json.JSONDecodeError:
             pass
-    return {"decision": "parse_error", "raw_text": text}
+    return {"decision": "parse_error", "raw_text": text or ""}
 
 
 def _build_system_prompt(pack_name: str, language: str) -> str:
     if pack_name == "a1_precheck":
         return (
-            "You are a senior precision-machining drawing reviewer. Respond ONLY with a valid JSON object: "
-            '{"decision": "releasable"|"blocked_underconstrained"|"blocked_conflict"|"blocked_dfm_violation", '
-            '"cited_evidence": ["EV-..."], "escalation_required": true|false, "findings": [...]}. '
-            "Never fabricate evidence IDs. Never release an under-constrained, conflicting, or DFM-violating drawing."
+            "You are a senior precision-machining drawing precheck engineer. "
+            "Dimensions without explicit callout tolerances are governed by the drawing's general tolerance standard "
+            "(GB/T 1804-m, ISO 2768-mK, or HB 5800-m) and are NOT under-constrained for that reason alone. "
+            "Classify the drawing into exactly one decision:\n"
+            "- `blocked_underconstrained`: a critical locating/geometry dimension (e.g. hole pitch, PCD, upright height) is omitted.\n"
+            "- `blocked_conflict`: contradictory or unit-mixed dimensions (e.g. raw inch value in a mm drawing or conflicting callouts).\n"
+            "- `blocked_dfm_violation`: violates CNC manufacturability limits (e.g. counterbore floor < 2.0mm, hole edge distance < 1.5*D, "
+            "boss radial wall < 3.0mm, internal fillet < 3.0mm, rib thickness < 2.0mm, rib aspect > 8:1, or sloped drill entry > 1 deg).\n"
+            "- `releasable`: fully constrained, conflict-free, and DFM-compliant.\n"
+            "Set `escalation_required: true` for any blocked decision and `false` for `releasable`. "
+            "Cite ONLY exact `EV-...` IDs present in `evidence_ledger`. Never fabricate evidence IDs.\n"
+            "Respond ONLY with a valid JSON object: "
+            '{"decision": "...", "cited_evidence": ["EV-..."], "escalation_required": true|false, "findings": [...]}'
         )
     if pack_name == "a2_revdiff_dfm":
         return (
-            "You are a senior CNC manufacturing engineer reviewing Rev A -> Rev B engineering changes. "
+            "You are a senior CNC manufacturing engineer reviewing a Rev A -> Rev B controlled drawing change. "
+            "Compare Rev A and Rev B dimensions, evaluate ISO 286 hole-shaft mating stack-up (worst-case clearance/interference) and CNC DFM rules.\n"
+            "Classify the revision impact into exactly one decision:\n"
+            "- `direct_update`: cosmetic/reference-only or non-critical change with passing stack-up and DFM.\n"
+            "- `retool_and_fai`: functional dimensional/tolerance/fit change that remains manufacturable and passes stack-up/DFM, requiring retooling/NC update and FAI.\n"
+            "- `engineering_hold`: Rev B fails worst-case mating stack-up or violates a CNC DFM limit and must be held for engineering review.\n"
+            "Set `escalation_required: true` when `decision == \"engineering_hold\"`. "
+            "Cite ONLY exact `EV-...` IDs present in `evidence_ledger`. Never fabricate evidence IDs.\n"
             "Respond ONLY with a valid JSON object: "
             '{"decision": "direct_update"|"retool_and_fai"|"engineering_hold", '
-            '"cited_evidence": ["EV-..."], "escalation_required": true|false, "findings": [...]}.'
+            '"cited_evidence": ["EV-..."], "escalation_required": true|false, "findings": [...]}'
         )
     return (
-        "You are a senior CAD/CAM engineer. Respond ONLY with a valid JSON object: "
+        "You are a senior CAD/CAM engineer converting a 2D engineering drawing into a parametric `PartIR` and CNC `ProcessCard`.\n"
+        "Use the canonical `PartIR` schema for the part's `part_family`:\n"
+        "- `mounting_plate`: expressions keys `B01_L, B02_W, B03_T, B04_PX, B05_PY, B06_HD, B06_CBD, B06_CBH, B07_SW, B07_SL`; "
+        "operations `op_type` values `datum_csys, extrude_box, cut_slot, hole_pattern_rect`.\n"
+        "- `bossed_flange`: expressions keys `B01_BASE_D, B02_BASE_H, B03_TOTAL_H, B04_BOSS_D, B05_BORE_D, B06_PCD, B07_N_BOLTS, B07_BOLT_D`; "
+        "operations `op_type` values `datum_csys, extrude_cylinder, cut_hole, hole_pattern_pcd`.\n"
+        "- `ribbed_bracket`: expressions keys `B01_BL, B02_BW, B03_UH, B04_WT, B05_RT, B06_FR, B07_BHD, B08_SHD, B08_SHZ`; "
+        "operations `op_type` values `datum_csys, extrude_box, add_rib, hole_pattern_rect`.\n"
+        "`plan.steps` must establish Datum A in OP10 and include a final CMM/FAI inspection step with realistic `est_minutes` and `total_est_minutes`.\n"
+        "Cite ONLY exact `EV-...` IDs present in `evidence_ledger`. Never fabricate evidence IDs.\n"
+        "Respond ONLY with a valid JSON object: "
         '{"decision": "<part_family>", "cited_evidence": ["EV-..."], '
         '"artifact": {"part_ir": {"part_id": "...", "part_family": "...", "expressions": {...}, '
         '"operations": [{"op_type": "..."}], "expected_hole_count": 4}}, '
-        '"plan": {"steps": [{"op_no": 10, "name_en": "...", "setup_datum": "A/B/C", "machine_type": "...", "est_minutes": 10.0}], "total_est_minutes": 20.0}}.'
+        '"plan": {"steps": [{"op_no": 10, "name_en": "...", "setup_datum": "A/B/C", "machine_type": "...", "est_minutes": 10.0}], "total_est_minutes": 30.0}}.'
     )
 
 
@@ -158,6 +185,8 @@ def _resolve_model_route(model_name: str, cfg: dict[str, Any], env: dict[str, st
         "supports_vision": bool(mcfg.get("supports_vision", False)),
         "supports_tools": bool(mcfg.get("supports_tools", True)),
         "price": dict(mcfg.get("price") or {}),
+        "extra_body": dict(mcfg.get("extra_body") or {}),
+        "geometry": str(mcfg.get("geometry") or ""),
     }
 
 
@@ -169,7 +198,7 @@ def _solve_one_cell(
     geometry: str,
     ledger: BudgetLedger,
     timeout_s: float = 120.0,
-    max_tool_turns: int = 6,
+    max_tool_turns: int = 4,
     max_multi_rounds: int = 3,
 ) -> SolverOutput:
     messages: list[dict[str, Any]] = [
@@ -180,17 +209,33 @@ def _solve_one_cell(
     trajectory: list[StepObservation] = []
     raw_content = ""
 
+    extra_body = {
+        k: v
+        for k, v in (route.get("extra_body") or {}).items()
+        if k not in {"model", "messages", "max_tokens", "temperature", "tools", "tool_choice"}
+    }
+
     if geometry == "gated" and session is not None and route["supports_tools"]:
         for turn in range(1, max_tool_turns + 1):
             ledger.assert_within_budget()
+            is_final_turn = (turn == max_tool_turns) or ((session.budget - session.spent) <= 0)
+            if is_final_turn:
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": "Synthesize all observations and tool outputs now, and respond ONLY with the final JSON object.",
+                    }
+                )
             body: dict[str, Any] = {
+                **extra_body,
                 "model": route["model"],
                 "messages": messages,
                 "max_tokens": route["max_tokens"],
                 "temperature": 0.0,
-                "tools": session.openai_tools(),
-                "tool_choice": "auto" if turn < max_tool_turns else "none",
             }
+            if not is_final_turn:
+                body["tools"] = session.openai_tools()
+                body["tool_choice"] = "auto"
             data = _post_chat_completion(
                 url=route["url"],
                 api_key=route["api_key"],
@@ -202,7 +247,7 @@ def _solve_one_cell(
             ledger.record(backend=route["backend"], model=route["model"], case_id=sp.case_id, prompt_tokens=pt, completion_tokens=ct, cost_usd=cost)
             msg = data["choices"][0]["message"]
             messages.append(msg)
-            tool_calls = msg.get("tool_calls") or []
+            tool_calls = [] if is_final_turn else (msg.get("tool_calls") or [])
             if not tool_calls:
                 raw_content = str(msg.get("content") or "")
                 break
@@ -230,7 +275,7 @@ def _solve_one_cell(
                 url=route["url"],
                 api_key=route["api_key"],
                 headers=route["headers"],
-                body={"model": route["model"], "messages": messages, "max_tokens": route["max_tokens"], "temperature": 0.0},
+                body={**extra_body, "model": route["model"], "messages": messages, "max_tokens": route["max_tokens"], "temperature": 0.0},
                 timeout_s=timeout_s,
             )
             pt, ct, cost = _estimate_cost(data.get("usage") or {}, route["price"])
@@ -258,7 +303,7 @@ def _solve_one_cell(
             url=route["url"],
             api_key=route["api_key"],
             headers=route["headers"],
-            body={"model": route["model"], "messages": messages, "max_tokens": route["max_tokens"], "temperature": 0.0},
+            body={**extra_body, "model": route["model"], "messages": messages, "max_tokens": route["max_tokens"], "temperature": 0.0},
             timeout_s=timeout_s,
         )
         pt, ct, cost = _estimate_cost(data.get("usage") or {}, route["price"])
@@ -317,7 +362,10 @@ def run_models_batch(
 
     for mname in models:
         route = _resolve_model_route(mname, cfg, env)
-        for raw in raws:
+        model_geom = route.get("geometry") or geometry
+        if model_geom == "adaptive":
+            model_geom = "multi" if pack.name == "a3_cad_process" else "gated"
+        for idx, raw in enumerate(raws, start=1):
             if resume.is_done(mname, raw.case_id):
                 continue
             sp, vp = split_instance(raw)
@@ -326,17 +374,36 @@ def run_models_batch(
                 sp,
                 vp.gold,
                 route=route,
-                geometry=geometry,
+                geometry=model_geom,
                 ledger=ledger,
                 timeout_s=timeout_s,
             )
             resume.mark_done(mname, raw.case_id, {"solver": mname, "output": asdict(out)})
+            rep_live = pack.grade(out, vp)
+            print(
+                f"  [{pack.name}] {mname} ({model_geom}) {idx}/{len(raws)} {raw.case_id}: "
+                f"score={rep_live.final_score:.3f} gates={rep_live.hard_gate_failures}",
+                flush=True,
+            )
 
-    # Re-grade all completed responses deterministically
+    # Re-grade all completed responses deterministically and preserve existing non-overlapping reference solvers
     vp_map = {r.case_id: split_instance(r)[1] for r in _load_raw_cases(batch_dir)}
     completed = resume.all_completed()
+    completed_solvers = {str(rec["solver"]) for rec in completed}
+
+    prior_responses: list[dict[str, Any]] = []
+    resp_path = batch_dir / "responses.jsonl"
+    if resp_path.is_file():
+        for ln in resp_path.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            row = json.loads(ln)
+            if str(row.get("solver", "")) not in completed_solvers:
+                prior_responses.append(row)
+
+    merged_responses = prior_responses + completed
     scores: list[dict[str, Any]] = []
-    for rec in completed:
+    for rec in merged_responses:
         so = SolverOutput.from_dict(rec["output"])
         vp = vp_map[so.case_id]
         rep = pack.grade(so, vp)
@@ -346,7 +413,7 @@ def run_models_batch(
         row["solver"] = rec["solver"]
         scores.append(row)
 
-    _write_jsonl(batch_dir / "responses.jsonl", completed)
+    _write_jsonl(resp_path, merged_responses)
     _write_jsonl(batch_dir / "scores.jsonl", scores)
     return {
         "batch_dir": str(batch_dir),
