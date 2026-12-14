@@ -56,7 +56,7 @@ Define (fact / gold / knob) -> Render (x_obs = s + r + a) -> Check (SA-0..SA-9 +
 ## 快速开始（离线零 API 成本）
 
 ```bash
-git clone https://github.com/hunknownz/DatumEnv && cd DatumEnv
+git clone https://github.com/jiaxu-ai/DatumEnv && cd DatumEnv
 uv sync --python 3.12 --group dev
 
 # 1. 生成、逐条防泄漏校验、SA-0~SA-9 反捷径审计、离线基线跑分与发布门禁报告

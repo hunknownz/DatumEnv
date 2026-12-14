@@ -24,7 +24,7 @@ backends:
     url: https://openrouter.ai/api/v1/chat/completions
     key_env: OPENROUTER_API_KEY
     headers:
-      HTTP-Referer: https://github.com/hunknownz/DatumEnv
+      HTTP-Referer: https://github.com/jiaxu-ai/DatumEnv
       X-Title: DatumEnv
   openai:
     url: https://api.openai.com/v1/chat/completions

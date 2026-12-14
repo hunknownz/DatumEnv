@@ -22,8 +22,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/hunknownz/DatumEnv"
-Repository = "https://github.com/hunknownz/DatumEnv"
+Homepage = "https://github.com/jiaxu-ai/DatumEnv"
+Repository = "https://github.com/jiaxu-ai/DatumEnv"
 
 [project.optional-dependencies]
 audit = [
