@@ -58,7 +58,7 @@ Published in [`docs/boards/0.1.0/board.json`](docs/boards/0.1.0/board.json) and 
 ## Quick Start (Zero Cost, Offline)
 
 ```bash
-git clone https://github.com/hunknownz/DatumEnv && cd DatumEnv
+git clone https://github.com/jiaxu-ai/DatumEnv && cd DatumEnv
 uv sync --python 3.12 --group dev
 
 # 1. Build, verify, audit (SA-0..SA-9), run offline baselines, and score
