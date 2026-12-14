@@ -81,7 +81,7 @@ def test_all_three_families_render_svg_and_png(tmp_path: Path) -> None:
 
 
 def test_quickstart_job_blocks_contradictory_case(tmp_path: Path) -> None:
-    job = Path("/Volumes/Seamless SSD/Downloads/jiaxu-lab/DatumEnv/benchmarks/inputs/quickstart-a1.job.yaml")
+    job = Path(__file__).resolve().parents[2] / "benchmarks/inputs/quickstart-a1.job.yaml"
     out = tmp_path / "qs_a1"
     meta = build_batch(out, job_path=job)
     assert meta["planned_cases"] == 5
